@@ -35,6 +35,7 @@
 | ``id``               | integer   | primary key                    |
 | ``name``             | string    | not null                       |
 | ``description``      | string    | not null                       |
+| ``army_id``          | integer   | not null                       |
 
 * _a detachment has_one army_
 * _a detachment has_many strategems_
@@ -42,16 +43,20 @@
 
 
 ## ``unit``
-| Column Name    | Data Type | Details                        |
-|----------------|-----------|--------------------------------|
-| ``id``         | integer   | primary key                    |
-| ``name``       | string    | not null                       |
-| ``note``       | string    | not null                       |
-| ``leader``     | integer   |                                |
-| ``sqaud``      | integer   | not null                       |
+| Column Name       | Data Type | Details                        |
+|-------------------|-----------|--------------------------------|
+| ``id``            | integer   | primary key                    |
+| ``name``          | string    | not null                       |
+| ``note``          | string    | not null                       |
+| ``leader_one_id`` | integer   |                                |
+| ``leader_two_id`` | integer   |                                |
+| ``sqaud_id``      | integer   | not null                       |
+| ``sqaud_quantity``| integer   | not null                       |
+| ``enhancement_id``| integer   |                                |
 
-* _a unit has_one leader_
+* _a unit has_many leaders_
 * _a unit has_one squad_
+* _a unit has_one enhancement_
 
 
 ## ``models``
@@ -80,8 +85,17 @@
 * _a model has_many strategems_
 * _a model has_many keywords_
 * _a model has_many weapons_
-* _a model has_one enhancement_ 
+* _a model has_one enhancement_
 
+
+## ``model_weapons``
+| Column Name          | Data Type | Details                        |
+|----------------------|-----------|--------------------------------|
+| ``model_id``         | integer   | not null                       |
+| ``weapon_id``        | integer   | not null                       |
+
+* _a model_weapon has_one model_
+* _a model_weapon has_one weapon_
 
 ## ``weapons``
 | Column Name          | Data Type | Details                        |
@@ -94,18 +108,60 @@
 | ``proficiency``      | integer   | not null                       |
 | ``strength``         | integer   | not null                       |
 | ``damage``           | string    | not null                       |
-| ``abilities``        | array     |                                |
 
 * _a weapon has_many models_
 * _a weapon has_many abilities_
 
 
-## ``strategems``
+## ``weapon_abilities``
 | Column Name     | Data Type | Details                        |
 |-----------------|-----------|--------------------------------|
-| ``id``          | integer   | primary key                    |
-| ``name``        | string    | not null                       |
-| ``description`` | string    | not null                       |
+| ``weapon_id``   | integer   | primary key                    |
+| ``ability_id``  | string    | not null                       |
+
+* _a weapon_ability has_one weapon_
+* _a weapon_ability has_one ability_
+
+
+## ``available_strategems``
+| Column Name     | Data Type | Details                        |
+|-----------------|-----------|--------------------------------|
+| ``model_id``    | integer   | primary key                    |
+| ``strategem_id``| integer   | not null                       |
+
+* _available_strategems has_one model_
+* _available_strategems has_one strategem_
+
+
+## ``strategems``
+| Column Name       | Data Type | Details                        |
+|-------------------|-----------|--------------------------------|
+| ``id``            | integer   | primary key                    |
+| ``name``          | string    | not null                       |
+| ``description``   | string    | not null                       |
+| ``detachement_id``| integer   | not null                       |
+
+* _strategems has_one detachement_
+* _strategems have_many keywords_
+
+
+## ``strategem_keywords``
+| Column Name       | Data Type | Details                        |
+|-------------------|-----------|--------------------------------|
+| ``strategem_id``  | integer   | not null                           |
+| ``keyword_id``    | string    | not null                       |
+
+* _strategems_keywords has_one strategem_
+* _strategems_keywords has_one keyword_
+
+## ``model_keywords``
+| Column Name       | Data Type | Details                        |
+|-------------------|-----------|--------------------------------|
+| ``model_id``  | integer   | not null                           |
+| ``keyword_id``    | string    | not null                       |
+
+* _model_keywords has_one model_
+* _model_keywords has_one keyword_
 
 
 ## ``abilities``
@@ -117,7 +173,6 @@
 
 * _an ability has_many models_
 * _an ability has_many weapons_
-
 
 ## ``enhancements``
 | Column Name        | Data Type | Details                        |
@@ -147,7 +202,7 @@
 | ``name``       | string    | not null                       |
 | ``note``       | string    | not null                       |
 | ``user_id``    | integer   | not null                       |
-| ``value``| integer    | not null                       |
+| ``value``      | integer    | not null                      |
 
 * _a list belongs_to an owner_
 * _a list has_one army_
