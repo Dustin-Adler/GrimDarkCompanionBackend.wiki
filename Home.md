@@ -48,6 +48,7 @@
 | ``id``            | integer   | primary key                    |
 | ``name``          | string    | not null                       |
 | ``note``          | string    | not null                       |
+| ``list_id``       | integer   |                                |
 | ``leader_one_id`` | integer   |                                |
 | ``leader_two_id`` | integer   |                                |
 | ``sqaud_id``      | integer   | not null                       |
@@ -67,10 +68,12 @@
 | ``description``   | string    | not null                       |
 | ``movement``      | integer   | not null                       |
 | ``cost``          | integer   | not null                       |
-| ``quantity``      | integer   | not null                       |
+| ``min_quantity``  | integer   | not null                       |
+| ``max_quantity``  | integer   | not null                       |
+| ``unit_limit``    | integer   | not null                       |
 | ``toughness``     | integer   | not null                       |
-| ``save``          | integer   | not null                       |
-| ``inv_save``      | integer   | not null                       |
+| ``armour_save``   | integer   | not null                       |
+| ``invuln_save``   | integer   | not null                       |
 | ``wounds``        | integer   | not null                       |
 | ``leadership``    | integer   | not null                       |
 | ``obj_control``   | integer   | not null                       |
@@ -138,10 +141,13 @@
 |-------------------|-----------|--------------------------------|
 | ``id``            | integer   | primary key                    |
 | ``name``          | string    | not null                       |
-| ``description``   | string    | not null                       |
-| ``detachement_id``| integer   | not null                       |
+| ``when``          | string    | not null                       |
+| ``target``        | string    | not null                       |
+| ``effect``        | string    | not null                       |
+| ``restrictions``  | string    | not null                       |
+| ``detachment_id`` | integer   | not null                       |
 
-* _strategems has_one detachement_
+* _strategems has_one detachment_
 * _strategems have_many keywords_
 
 
@@ -170,6 +176,9 @@
 | ``id``          | integer   | primary key                    |
 | ``name``        | string    | not null                       |
 | ``description`` | string    | not null                       |
+| ``rule``        | string    | not null                       |
+| ``example``     | string    | not null                       |
+| ``tldr``        | string    | not null                       |
 
 * _an ability has_many models_
 * _an ability has_many weapons_
@@ -180,10 +189,22 @@
 | ``id``             | integer   | primary key                    |
 | ``name``           | string    | not null                       |
 | ``description``    | string    | not null                       |
-| ``detachement_id`` | integer    | not null                       |
+| ``detachment_id``  | integer   | not null                       |
+| ``cost``           | integer   | not null                       |
+| ``rule``           | string    | not null                       |
 
 * _a enhancement has_one detachment_
 * _a enhancement has_many models_
+
+
+## ``enhancement_keywords``
+| Column Name       | Data Type | Details                        |
+|-------------------|-----------|--------------------------------|
+| ``enhancement_id``  | integer   | not null                           |
+| ``keyword_id``    | string    | not null                       |
+
+* _enhancement_keywords has_one enhancement_
+* _enhancement_keywords has_one keyword_
 
 
 ## ``keywords``
@@ -199,6 +220,7 @@
 | Column Name         | Data Type | Details                   |
 |---------------------|-----------|---------------------------|
 | ``id``         | integer   | primary key                    |
+| ``army_id``    | integer   | primary key                    |
 | ``name``       | string    | not null                       |
 | ``note``       | string    | not null                       |
 | ``user_id``    | integer   | not null                       |
@@ -213,25 +235,68 @@
 | Column Name         | Data Type | Details     |
 |---------------------|-----------|-------------|
 | ``id``              | integer   | primary key |
-| ``player_1``        | integer   | not null, indexed |
-| ``player_2``        | integer   | not null, indexed |
+| ``player_1_id``     | integer   | not null, indexed |
+| ``player_2_id``     | integer   | not null, indexed |
 | ``game_name``       | string    | not null    |
 | ``description``     | text      | not null    |
-| ``list_value``      | integer   | not null    |
-| ``mission_rule``    | integer   | not null    |
-| ``deployment``      | integer   | not null    |
+| ``list_value_limit``| integer   | not null    |
+| ``mission_rule_id`` | integer   | not null    |
+| ``deployment_id``   | integer   | not null    |
+| ``terrain_layout_id``| integer  | not null    |
 | ``battle_round``    | integer   | not null    |
-| ``player_1_list``   | integer   | not null    |
-| ``player_2_list``   | integer   | not null    |
+| ``player_1_list_id``| integer   | not null    |
+| ``player_2_list_id``| integer   | not null    |
 | ``player_1_vp``     | integer   | not null    |
 | ``player_2_vp``     | integer   | not null    |
-| ``player_1_sec_objs`` | array   | not null    |
-| ``player_2_sec_objs`` | array   | not null    |
 
 * _a game has_many participants_
 * _a game has_many lists_
 * _a game has_many secondary_objs_
+* _a game has_many secondary_objs_
 
+## ``deployments``
+| Column Name          | Data Type | Details     |
+|----------------------|-----------|-------------|
+| ``id``               | integer   | primary key |
+| ``name``             | string    | not null    |
+| ``deployment_layout``| image     | not null    |
+
+
+## ``terrain_layouts``
+| Column Name         | Data Type | Details     |
+|---------------------|-----------|-------------|
+| ``id``              | integer   | primary key |
+| ``name``            | string    | not null    |
+| ``terrain_layout``  | image     | not null    |
+
+
+## ``mission_rules``
+| Column Name         | Data Type | Details     |
+|---------------------|-----------|-------------|
+| ``id``              | integer   | primary key |
+| ``name``            | string    | not null    |
+| ``description``     | string    | not null    |
+
+
+## ``secondary_objectives``
+| Column Name         | Data Type | Details     |
+|---------------------|-----------|-------------|
+| ``id``              | integer   | primary key |
+| ``name``            | integer   | not null    |
+| ``description``     | integer   | not null    |
+
+
+## ``games_secondary_objectives``
+| Column Name               | Data Type | Details     |
+|---------------------------|-----------|-------------|
+| ``id``                    | integer   | primary key |
+| ``game_id``               | integer   | foreign key, indexed ,not null |
+| ``player_id``             | integer   | foreign key, not null    |
+| ``secondary_objective_id``| integer   | foreign key, not null    |
+
+* _a games_secondary_objective has_one game_
+* _a games_secondary_objective has_one player_
+* _a games_secondary_objective has_one secondary_objective_
 
 ## ``friends``
 | Column Name     | Data Type | Details              |
