@@ -59,7 +59,7 @@
 * _a unit has_one enhancement_
 
 
-## ``models``
+## ``model``
 | Column Name       | Data Type | Details                        |
 |-------------------|-----------|--------------------------------|
 | ``id``            | integer   | primary key                    |
