@@ -78,7 +78,7 @@
 | ``leadership``    | integer   | not null                       |
 | ``obj_control``   | integer   | not null                       |
 | ``abilities``     | array     |                                |
-| ``leaders``       | array     |                                |
+| ``leaders``       | array     |                                | 
 | ``enhancements``  | array     | not null                       |
 
 * _a model has_one army_
