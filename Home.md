@@ -104,7 +104,7 @@
 | ``name``             | string    | not null                       |
 | ``meelee``           | bool      | not null                       |
 | ``range``            | integer   | not null                       |
-| ``attacks``          | string    | not null                       |
+| ``attacks``          | integer   | not null                       |
 | ``proficiency``      | integer   | not null                       |
 | ``strength``         | integer   | not null                       |
 | ``damage``           | string    | not null                       |
